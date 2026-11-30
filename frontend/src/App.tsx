@@ -11,6 +11,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null)
   const [page, setPage] = useState(0)
   const [hasMore, setHasMore] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
   const token = session?.token
 
   const refresh = useCallback(async () => {
@@ -26,6 +27,8 @@ export default function App() {
   }, [token])
 
   async function loadMore() {
+    if (loadingMore) return
+    setLoadingMore(true)
     try {
       const next = await api.listPosts(token, page + 1)
       // New posts shift page boundaries, so skip any we already show.
@@ -34,6 +37,8 @@ export default function App() {
       setHasMore(next.page.number + 1 < next.page.totalPages)
     } catch (err) {
       setError((err as Error).message)
+    } finally {
+      setLoadingMore(false)
     }
   }
 
@@ -86,8 +91,8 @@ export default function App() {
           />
         ))}
         {hasMore && (
-          <button className="link" onClick={loadMore}>
-            Load more
+          <button className="link" onClick={loadMore} disabled={loadingMore}>
+            {loadingMore ? 'Loading…' : 'Load more'}
           </button>
         )}
       </section>

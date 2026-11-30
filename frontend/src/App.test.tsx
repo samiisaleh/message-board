@@ -125,6 +125,31 @@ describe('App', () => {
     expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument()
   })
 
+  it('disables "Load more" while the next page is loading', async () => {
+    let release!: () => void
+    const gate = new Promise<void>((r) => (release = r))
+    const fetch = mockFetch({
+      'GET /api/posts': async (_, url) => {
+        if (url.searchParams.get('page') !== '1') return { body: page([post({ id: 2, content: 'Newer' })], 0, 3) }
+        await gate
+        return { body: page([post({ id: 1, content: 'Older' })], 1, 3) }
+      },
+    })
+    render(<App />)
+
+    await screen.findByText('Newer')
+    await userEvent.click(screen.getByRole('button', { name: 'Load more' }))
+
+    const busy = screen.getByRole('button', { name: 'Loading…' })
+    expect(busy).toBeDisabled()
+    await userEvent.click(busy)
+    release()
+
+    expect(await screen.findByText('Older')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Load more' })).toBeEnabled()
+    expect(fetch.mock.calls.filter(([u]) => String(u).includes('page=1'))).toHaveLength(1)
+  })
+
   it('hides "Load more" when everything fits on one page', async () => {
     mockFetch({ 'GET /api/posts': () => ({ body: page([post()]) }) })
     render(<App />)
