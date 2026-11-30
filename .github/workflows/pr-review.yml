@@ -13,6 +13,7 @@ permissions:
   contents: write        # push screenshots to the perf-reports branch
   pull-requests: write   # post comments
   id-token: write        # used by claude-code-action
+  actions: read          # reviewer waits for the CI run
 
 jobs:
   perf:
@@ -83,6 +84,22 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with: { fetch-depth: 0 }
+
+      - name: Wait for CI tests on this commit
+        id: ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          for i in $(seq 1 30); do   # CI run may not be registered yet
+            RUN_ID=$(gh run list --workflow ci.yml --commit "$SHA" --limit 1 --json databaseId -q '.[0].databaseId')
+            [ -n "$RUN_ID" ] && break
+            sleep 10
+          done
+          if [ -z "$RUN_ID" ]; then echo "result=not found" >> "$GITHUB_OUTPUT"; exit 0; fi
+          gh run watch "$RUN_ID" --interval 15 > /dev/null || true
+          echo "result=$(gh run view "$RUN_ID" --json conclusion -q .conclusion)" >> "$GITHUB_OUTPUT"
+
       - uses: anthropics/claude-code-action@v1
         with:
           # Set ONE of these repo secrets (Settings → Secrets → Actions):
@@ -92,8 +109,10 @@ jobs:
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
             LOAD TEST PASSED: ${{ needs.perf.outputs.passed }}
+            CI TESTS RESULT: ${{ steps.ci.outputs.result }}
 
             Review this pull request. Read CLAUDE.md first and hold the PR to its rules.
+            0. If CI TESTS RESULT is not "success", lead with that: run `gh pr checks` to see which job failed and explain the likely cause from the diff.
             1. Correctness bugs, security issues (auth on every write endpoint!), missing tests.
             2. Performance: read the PR comment containing "<!-- perf-report -->" (gh pr view --comments).
                Call out regressions vs. the budget and any code in the diff likely to cause them (N+1 queries, missing indexes, unbounded queries).
