@@ -1,6 +1,7 @@
 import { vi } from 'vitest'
 
-type Handler = (init: RequestInit) => { status?: number; body?: unknown }
+type Result = { status?: number; body?: unknown }
+type Handler = (init: RequestInit, url: URL) => Result | Promise<Result>
 
 /**
  * Minimal fetch stub: route "METHOD /api/path" -> handler.
@@ -11,14 +12,14 @@ export function mockFetch(routes: Record<string, Handler>) {
     const key = `${init.method ?? 'GET'} ${url.split('?')[0]}`
     const handler = routes[key]
     if (!handler) throw new Error(`Unmocked request: ${key}`)
-    const { status = 200, body } = handler(init)
+    const { status = 200, body } = await handler(init, new URL(url, 'http://localhost'))
     return new Response(status === 204 ? null : JSON.stringify(body), { status })
   })
   vi.stubGlobal('fetch', fn)
   return fn
 }
 
-export const page = <T,>(content: T[]) => ({
+export const page = <T,>(content: T[], number = 0, totalPages = 1) => ({
   content,
-  page: { size: 20, number: 0, totalElements: content.length, totalPages: 1 },
+  page: { size: 20, number, totalElements: content.length, totalPages },
 })

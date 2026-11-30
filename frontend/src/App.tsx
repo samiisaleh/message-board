@@ -9,16 +9,38 @@ export default function App() {
   const { session, signIn, signOut } = useSession()
   const [posts, setPosts] = useState<Post[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [page, setPage] = useState(0)
+  const [hasMore, setHasMore] = useState(false)
+  const [loadingMore, setLoadingMore] = useState(false)
   const token = session?.token
 
   const refresh = useCallback(async () => {
     try {
-      setPosts((await api.listPosts(token)).content)
+      const first = await api.listPosts(token, 0)
+      setPosts(first.content)
+      setPage(0)
+      setHasMore(first.page.totalPages > 1)
       setError(null)
     } catch (err) {
       setError((err as Error).message)
     }
   }, [token])
+
+  async function loadMore() {
+    if (loadingMore) return
+    setLoadingMore(true)
+    try {
+      const next = await api.listPosts(token, page + 1)
+      // New posts shift page boundaries, so skip any we already show.
+      setPosts((ps) => [...ps, ...next.content.filter((n) => !ps.some((p) => p.id === n.id))])
+      setPage(next.page.number)
+      setHasMore(next.page.number + 1 < next.page.totalPages)
+    } catch (err) {
+      setError((err as Error).message)
+    } finally {
+      setLoadingMore(false)
+    }
+  }
 
   useEffect(() => {
     void refresh()
@@ -68,6 +90,11 @@ export default function App() {
             onDelete={remove}
           />
         ))}
+        {hasMore && (
+          <button className="link" onClick={loadMore} disabled={loadingMore}>
+            {loadingMore ? 'Loading…' : 'Load more'}
+          </button>
+        )}
       </section>
     </main>
   )
