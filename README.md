@@ -21,7 +21,7 @@ cd frontend && npm test
 ## What happens on a pull request
 1. **CI**: backend and frontend tests, lint, build.
 2. **Load test**: k6 runs against the full stack. A comment with p95/p99, throughput, error rate and a Grafana screenshot is posted on the PR. The check fails if the performance budget is missed.
-3. **Claude review**: reviews the diff *and* the load-test results, then posts a short verdict.
+3. **Claude review**: waits for the tests and load test, then reviews the diff *and* both results and posts a short verdict.
 4. Comment `@claude <request>` anywhere to have Claude make changes.
 
 See [docs/WORKFLOW.md](docs/WORKFLOW.md) for the phone-first development workflow.
