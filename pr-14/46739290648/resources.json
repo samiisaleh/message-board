@@ -1,0 +1,20 @@
+{
+  "resources": {
+    "peak_cpu_percent": 92.83333333333333,
+    "avg_cpu_percent": 24.863675640468955,
+    "peak_heap_mb": 60.301734924316406,
+    "heap_max_mb": 742.4375,
+    "gc_pause_ms_total": 190.2894947368421,
+    "peak_db_connections_active": 0.0,
+    "peak_db_connections_waiting": 0.0,
+    "peak_threads": 20.0
+  },
+  "endpoint_p95_ms": {
+    "PUT /api/posts/{id}/like": 6.242533461200459,
+    "DELETE /api/posts/{id}/like": 4.878377323911682,
+    "POST /api/auth/login": 61.491794184170416,
+    "DELETE /api/posts/{id}": 4.179170240981819,
+    "GET /api/posts": 3.710397785628845,
+    "POST /api/posts": 6.325703175234957
+  }
+}
