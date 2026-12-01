@@ -1,7 +1,6 @@
 | | avg | p95 | p99 | budget |
 |---|---|---|---|---|
-| All requests | 11.3 ms | 18.9 ms | 194.7 ms |  |
-| Readers (GET feed) | 10.4 ms | 15.3 ms | 172.3 ms | ✅ |
-| Writers (post + like) | 14.3 ms | 43.0 ms | 229.0 ms | ✅ |
+| Reads (anonymous + members) | 7.5 ms | 15.9 ms | 40.2 ms | ✅ |
+| Writes (post, like, unlike, delete) | 10.0 ms | 20.4 ms | 100.2 ms | ✅ |
 
-**Throughput:** 95.0 req/s · **Requests:** 5902 · **Failed:** 0.00% ✅
+**Load:** fixed ~180 req/s after 20s warm-up, on 20k seeded posts · **Requests:** 11681 · **Failed:** 0.00% ✅ · **Couldn't keep up (dropped):** 0 ✅
