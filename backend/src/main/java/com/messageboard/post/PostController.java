@@ -24,8 +24,8 @@ public class PostController {
     /** Public. If a valid token is sent, likedByMe is filled in. */
     @GetMapping
     public FeedResponse feed(@AuthenticationPrincipal Jwt jwt,
-                                     @RequestParam(defaultValue = "0") int page,
-                                     @RequestParam(defaultValue = "20") int size) {
+                             @RequestParam(defaultValue = "0") int page,
+                             @RequestParam(defaultValue = "20") int size) {
         return FeedResponse.of(postService.feed(userIdOrNull(jwt), page, size));
     }
 
