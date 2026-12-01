@@ -1,3 +1,8 @@
+server:
+  # Behind a hosting proxy, use the client IP from X-Forwarded-For, but only when the request
+  # comes from a private-network proxy (Tomcat RemoteIpValve), so clients can't spoof it.
+  forward-headers-strategy: native
+
 spring:
   application:
     name: message-board
@@ -14,6 +19,8 @@ spring:
       enabled: true
 
 app:
+  security:
+    auth-requests-per-minute: 30   # per client IP, login + register (env: APP_SECURITY_AUTH_REQUESTS_PER_MINUTE)
   jwt:
     # Override in every real environment. Must be >= 32 bytes.
     secret: ${JWT_SECRET:dev-only-secret-change-me-dev-only-secret-change-me}
