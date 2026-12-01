@@ -15,7 +15,7 @@ Public message board: anyone reads; logged-in users post, like, and delete their
 | Backend all tests (needs Docker) | `cd backend && ./mvnw verify` |
 | Frontend tests / lint / build | `cd frontend && npm test && npm run lint && npm run build` |
 | Run everything locally | `cd backend && ./mvnw -q package -DskipTests && cd .. && docker compose up -d --build --wait` then `cd frontend && npm run dev` |
-| Load test + screenshot | `./loadtest/run.sh` → `loadtest/results/` |
+| Load test + screenshot | `./loadtest/run.sh` → `loadtest/results/` (summary.md, resources.md, dashboard.png) |
 
 ## Rules for every change
 1. **Tests are required.** New backend behaviour → unit test (`*Test.java`) for logic + integration test (`*IT.java`) for the HTTP flow. New UI behaviour → a test in `*.test.tsx`.
